@@ -19,7 +19,8 @@ Plot Parameters:        mode_mlot_min (lowest number mode to be plotted on the D
 The program will output
 1. A plot of the beam shape at forcing frequency w_max
 2. A plot of the mode intensity for each frequency sampled between w_min and w_max with
-
+3. A csv file of the amplification information of all modes at all frequencies starting from the fundamental
+   The first row is the frequency tested for the column, while the mode number increases down the rows
 '''
 
 import numpy as np
@@ -147,5 +148,7 @@ def Dynamic_Amplification_Factor_Analysis(w_min, w_max, w_steps, trial_function_
     plt.ylabel("Maximum Amplitude")
     plt.title("Maximum Amplitude given Forcing Frequency")
     plt.show()
+
+    np.savetxt('Dynamic_Amplification_Factors.csv', np.vstack([frequency_test_range, dynamic_amplification_factor.T]), delimiter=',', fmt='%f')
 
 Dynamic_Amplification_Factor_Analysis(1, 38, 1000, 100, FlexuralRigidity, Density, DynamicExternalForceProfile, L, h, Cantilever=False, Pin_Pin=True, mode_plot_min = 0, mode_plot_max = 3, normalize_DAF=True)

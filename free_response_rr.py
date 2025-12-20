@@ -102,6 +102,16 @@ def Free_Frequency_Analysis(trial_function_count, FlexuralRigidity, Density, L, 
         FinalFunction = eigenvectors[:,t][0] * BasisFunctions[0]
         for i in range(1, len(BasisFunctions)):
             FinalFunction += eigenvectors[:,t][i] * BasisFunctions[i]
+
+        # additional code to print the 0-crossings of the beam shape
+        print("Function #", t, "has 0 deflection at x values:")
+        for i in range(len(space) - 1):
+            if FinalFunction[i] > 0 and FinalFunction[i + 1] < 0:
+                print((space[i] + space[i+1])/2)
+            if FinalFunction[i] < 0 and FinalFunction[i + 1] > 0:
+                print((space[i] + space[i+1])/2)
+
+        # generate plots        
         if t == 0:
             plt.plot(space, FinalFunction * np.sign(FinalFunction[1]) / np.max(np.abs(FinalFunction)), color = ((t - mode_plot_min)/(1 + mode_plot_max - mode_plot_min), 0, 0), label = "Fundamental")
         else:
