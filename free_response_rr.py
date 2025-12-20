@@ -1,3 +1,24 @@
+'''
+Calculate the natural frequencies of an arbitrary beam and the corresponding beam shape
+
+Analysis Parameters:    trial_function_count (how many test functions to use)
+                        Cantilever = True, set "True" if you have a cantilevered beam
+                        Pin_Pin = False, set "True" if you have a pin-pin beam
+                        h = reciprocal of number of sampling points used along the length of the beam
+Beam Parameters:        Flexural Rigidity (function representing EI given position)
+                        Density (function representing linear density given position)
+                        L (beam length)
+                        (you can use any units you wish)
+Plot Parameters:        mode_mlot_min (lowest number mode to be plotted on the deflection graph)
+                        mode_plot_max (highest number mode to be plotted on the deflection graph)
+
+The program will output
+1. A plot of the angular frequency against the overtone # (with 0 as the fundamental)
+2. A plot of the shapes of the requested modes of vibration
+3. A csv of all the natural frequencies (starting from the fundamental)
+'''
+
+
 import numpy as np
 import scipy
 import matplotlib.pyplot as plt

@@ -1,3 +1,27 @@
+'''
+Calculate the amplitude of beam vibrations due to an external force that is sinusoidal in time.
+
+Sweep Parameters:       w_min (minimum frequency) 
+                        w_max (maximum frequency)
+                        w_steps (how many test frequencies to use)
+Analysis Parameters:    trial_function_count (how many test functions to use)
+                        Cantilever = True, set "True" if you have a cantilevered beam
+                        Pin_Pin = False, set "True" if you have a pin-pin beam
+                        h = reciprocal of number of sampling points used along the length of the beam
+Beam Parameters:        Flexural Rigidity (function representing EI given position)
+                        Density (function representing linear density given position)
+                        L (beam length)
+                        (you can use any units you wish)
+Plot Parameters:        mode_mlot_min (lowest number mode to be plotted on the DAF graph)
+                        mode_plot_max (highest number mode to be plotted on the DAF graph)
+                        normalize_DAF (use if you want to measure mode intensity relative to a very low forcing frequency)
+
+The program will output
+1. A plot of the beam shape at forcing frequency w_max
+2. A plot of the mode intensity for each frequency sampled between w_min and w_max with
+
+'''
+
 import numpy as np
 import scipy
 import matplotlib.pyplot as plt
@@ -15,11 +39,11 @@ def Density(x):
     return (1 - x) * x
 
 def DynamicExternalForceProfile(x):
-    return 1
+    return 1 - x
 
-def Dynamic_Amplification_Factor_Analysis(w_min, w_max, w_step_size, trial_function_count, FlexuralRigidity, Density, ForceProfile, L, h, Cantilever=True, Pin_Pin=False, mode_plot_min = 0, mode_plot_max = 3, normalize_DAF = True):
+def Dynamic_Amplification_Factor_Analysis(w_min, w_max, w_steps, trial_function_count, FlexuralRigidity, Density, ForceProfile, L, h, Cantilever=True, Pin_Pin=False, mode_plot_min = 0, mode_plot_max = 3, normalize_DAF = True):
     # generate logarithmic range of frequency test
-    frequency_test_range = np.logspace(np.log10(w_min), np.log10(w_max), w_step_size)
+    frequency_test_range = np.logspace(np.log10(w_min), np.log10(w_max), w_steps)
     # array to store the calculated amplification factors
     dynamic_amplification_factor = np.zeros((len(frequency_test_range), trial_function_count))
     dex = 0
@@ -95,9 +119,16 @@ def Dynamic_Amplification_Factor_Analysis(w_min, w_max, w_step_size, trial_funct
 
         solutionvector = S @ solutionvector_orthogonal
 
-        FinalFunction = solutionvector[0] * BasisFunctions[0]
-        for i in range(1, len(BasisFunctions)):
-            FinalFunction += solutionvector[i] * BasisFunctions[i]
+        if w_forced == frequency_test_range[-1]:
+            FinalFunction = solutionvector[0] * BasisFunctions[0]
+            for i in range(1, len(BasisFunctions)):
+                FinalFunction += solutionvector[i] * BasisFunctions[i]
+            plt.figure()
+            plt.plot(space, FinalFunction)
+            plt.xlabel("Distance Along Beam")
+            plt.ylabel("Deflection")
+            plt.title("Shape of Beam excited at ω = " + str(w_max))
+            plt.show()
         
         dynamic_amplification_factor[dex,:] = np.abs(solutionvector_orthogonal)
         dex += 1
@@ -117,4 +148,4 @@ def Dynamic_Amplification_Factor_Analysis(w_min, w_max, w_step_size, trial_funct
     plt.title("Maximum Amplitude given Forcing Frequency")
     plt.show()
 
-Dynamic_Amplification_Factor_Analysis(1, 250, 1000, 100, FlexuralRigidity, Density, DynamicExternalForceProfile, L, h, Cantilever=False, Pin_Pin=True, mode_plot_min = 0, mode_plot_max = 3, normalize_DAF=True)
+Dynamic_Amplification_Factor_Analysis(1, 38, 1000, 100, FlexuralRigidity, Density, DynamicExternalForceProfile, L, h, Cantilever=False, Pin_Pin=True, mode_plot_min = 0, mode_plot_max = 3, normalize_DAF=True)
